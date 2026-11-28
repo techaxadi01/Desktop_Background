@@ -1,11 +1,11 @@
-// Auto-synced from timetable.json by update_wallpaper.py
+// Auto-synced from timetable.json
 window.TIMETABLE_CACHE = {
   "Monday": [
     {
       "start": "07:30",
       "end": "09:00",
-      "subject": "DSA",
-      "teacher": "DB",
+      "subject": "RM",
+      "teacher": "JC",
       "type": "theory"
     },
     {
@@ -19,14 +19,14 @@ window.TIMETABLE_CACHE = {
       "start": "09:45",
       "end": "10:45",
       "subject": "PP LAB",
-      "teacher": "RK, SU, MAN, NB",
+      "teacher": "RK, KIR, MAN, NB",
       "type": "lab"
     },
     {
       "start": "10:45",
       "end": "11:45",
       "subject": "PP LAB",
-      "teacher": "RK, SU, MAN, NB",
+      "teacher": "RK, KIR, MAN, NB",
       "type": "lab"
     },
     {
@@ -63,14 +63,14 @@ window.TIMETABLE_CACHE = {
       "start": "09:45",
       "end": "10:45",
       "subject": "DSA LAB",
-      "teacher": "DB, VA, PA, ANU, VAR",
+      "teacher": "DB, VA, ANU, VAR",
       "type": "lab"
     },
     {
       "start": "10:45",
       "end": "11:45",
       "subject": "DSA LAB",
-      "teacher": "DB, VA, PA, ANU, VAR",
+      "teacher": "DB, VA, ANU, VAR",
       "type": "lab"
     },
     {
@@ -85,8 +85,8 @@ window.TIMETABLE_CACHE = {
     {
       "start": "07:30",
       "end": "09:00",
-      "subject": "RM",
-      "teacher": "JC",
+      "subject": "DSA",
+      "teacher": "DB",
       "type": "theory"
     },
     {
@@ -100,21 +100,21 @@ window.TIMETABLE_CACHE = {
       "start": "09:45",
       "end": "10:45",
       "subject": "PP LAB",
-      "teacher": "RK, SU, SHA, NB",
+      "teacher": "RK, NB, RKR, KIR, ANU",
       "type": "lab"
     },
     {
       "start": "10:45",
       "end": "11:45",
       "subject": "PP LAB",
-      "teacher": "RK, SU, SHA, NB",
+      "teacher": "RK, RKR, KIR, ANU",
       "type": "lab"
     },
     {
       "start": "11:45",
       "end": "12:45",
       "subject": "SE",
-      "teacher": "NS",
+      "teacher": "DVJ",
       "type": "theory"
     }
   ],
@@ -160,7 +160,7 @@ window.TIMETABLE_CACHE = {
       "start": "07:30",
       "end": "09:00",
       "subject": "SE",
-      "teacher": "NS",
+      "teacher": "DVJ",
       "type": "theory"
     },
     {
@@ -211,14 +211,14 @@ window.TIMETABLE_CACHE = {
       "start": "10:00",
       "end": "11:00",
       "subject": "DSA LAB",
-      "teacher": "DB, RK, NAV, BHO",
+      "teacher": "DB, VA, RK, NAV",
       "type": "lab"
     },
     {
       "start": "11:00",
       "end": "12:00",
       "subject": "DSA LAB",
-      "teacher": "DB, RK, NAV, BHO",
+      "teacher": "DB, VA, RK, NAV",
       "type": "lab"
     }
   ],

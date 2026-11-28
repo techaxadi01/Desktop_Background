@@ -1,8 +1,7 @@
-// Auto-synced from daily_tasks.txt by update_wallpaper.py
+// Auto-synced from daily_tasks.txt
 window.DAILY_TASKS = [
-  "1 hr Python / Gen Clg Study",
-  "DSA Video",
-  "2 LeetCode",
+  "2 hr Clg Study",
+  "Daily LeetCode",
   "News",
   "GForm",
   "2 hrs CDS",

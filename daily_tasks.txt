@@ -7,9 +7,8 @@
 # Check them off directly on the wallpaper!
 # =======================================================================
 
-1 hr Python / Gen Clg Study
-DSA Video
-2 LeetCode
+2 hr Clg Study
+Daily LeetCode
 News
 GForm
 2 hrs CDS

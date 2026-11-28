@@ -1,104 +1,86 @@
 // Auto-generated backup data for offline file:/// recovery
 window.BACKUP_DATA = {
-  "updatedAt": "2026-10-20T17:14:59.120Z",
+  "updatedAt": "2026-11-28T16:44:59.276Z",
   "tasks": [
     {
-      "id": 1792430789351,
-      "text": "RM Paper fill",
-      "category": "College Task",
-      "date": "2026-10-20",
-      "done": false,
-      "createdAt": 1792430789351,
-      "completedAt": null
-    },
-    {
-      "id": 1792430743135,
-      "text": "Paper download",
-      "category": "College Task",
-      "date": "2026-10-20",
-      "done": true,
-      "createdAt": 1792430743135,
-      "completedAt": 1792483064656
-    },
-    {
-      "id": 1792430721551,
-      "text": "Cloud reg",
-      "category": "My Task",
-      "date": "2026-10-20",
-      "done": true,
-      "createdAt": 1792430721551,
-      "completedAt": 1792515707879
-    },
-    {
-      "id": 1792334663337,
-      "text": "Bitvise operator",
-      "category": "College Task",
-      "date": "2026-10-27",
-      "done": false,
-      "createdAt": 1792334663337,
-      "completedAt": null
-    },
-    {
-      "id": 1791994626645,
-      "text": "RM CIA",
+      "id": 1795884299258,
+      "text": "SE",
       "category": "College Exam",
-      "date": "2026-10-27",
+      "date": "2026-12-02",
       "done": false,
-      "createdAt": 1791994626645,
+      "createdAt": 1795884299258,
       "completedAt": null
     },
     {
-      "id": 1791888736106,
-      "text": "Code Vipasna",
-      "category": "My Task",
-      "date": "2026-10-26",
+      "id": 1795679417731,
+      "text": "AFCAT",
+      "category": "Competitive Exam",
+      "date": "2027-01-31",
       "done": false,
-      "createdAt": 1791888736106,
+      "createdAt": 1795679417731,
       "completedAt": null
     },
     {
-      "id": 1791888725319,
-      "text": "Code Vipasna",
-      "category": "My Task",
-      "date": "2026-10-23",
-      "done": false,
-      "createdAt": 1791888725319,
-      "completedAt": null
-    },
-    {
-      "id": 1791888714229,
-      "text": "Code Vipasna",
-      "category": "My Task",
-      "date": "2026-10-22",
-      "done": false,
-      "createdAt": 1791888714229,
-      "completedAt": null
-    },
-    {
-      "id": 1791736699740,
-      "text": "GCR Download",
-      "category": "College Task",
-      "date": "",
-      "done": false,
-      "createdAt": 1791736699740,
-      "completedAt": null
-    },
-    {
-      "id": 1791734066225,
-      "text": "RM",
+      "id": 1795623258190,
+      "text": "RM Presentaion",
       "category": "College Exam",
-      "date": "2026-10-29",
+      "date": "2026-12-05",
       "done": false,
-      "createdAt": 1791734066225,
+      "createdAt": 1795623258190,
       "completedAt": null
     },
     {
-      "id": 1791734052199,
-      "text": "Python",
+      "id": 1795623122147,
+      "text": "RM Paper",
       "category": "College Exam",
-      "date": "2026-10-28",
+      "date": "2026-12-02",
       "done": false,
-      "createdAt": 1791734052199,
+      "createdAt": 1795623122147,
+      "completedAt": null
+    },
+    {
+      "id": 1795451379112,
+      "text": "Stats",
+      "category": "College Exam",
+      "date": "2026-12-03",
+      "done": false,
+      "createdAt": 1795451379112,
+      "completedAt": null
+    },
+    {
+      "id": 1795451365315,
+      "text": "OS",
+      "category": "College Exam",
+      "date": "2026-12-01",
+      "done": false,
+      "createdAt": 1795451365315,
+      "completedAt": null
+    },
+    {
+      "id": 1794759804168,
+      "text": "Apply AFCAT",
+      "category": "My Task",
+      "date": "2026-11-16",
+      "done": false,
+      "createdAt": 1794759804168,
+      "completedAt": null
+    },
+    {
+      "id": 1793380195934,
+      "text": "CDS",
+      "category": "Competitive Exam",
+      "date": "2027-04-11",
+      "done": false,
+      "createdAt": 1793380195934,
+      "completedAt": null
+    },
+    {
+      "id": 1792569688400,
+      "text": "NCC SSB",
+      "category": "Competitive Exam",
+      "date": "2026-12-23",
+      "done": false,
+      "createdAt": 1792569688400,
       "completedAt": null
     },
     {
@@ -155,7 +137,44 @@ window.BACKUP_DATA = {
       "2026-10-17": 0,
       "2026-10-18": 30,
       "2026-10-19": 33,
-      "2026-10-20": 33
+      "2026-10-20": 58,
+      "2026-10-21": 44,
+      "2026-10-22": 55,
+      "2026-10-23": 18,
+      "2026-10-24": 36,
+      "2026-10-25": 25,
+      "2026-10-26": 55,
+      "2026-10-27": 50,
+      "2026-10-28": 9,
+      "2026-10-29": 50,
+      "2026-10-30": 50,
+      "2026-10-31": 13,
+      "2026-11-01": 20,
+      "2026-11-02": 38,
+      "2026-11-03": 56,
+      "2026-11-04": 40,
+      "2026-11-05": 0,
+      "2026-11-06": 0,
+      "2026-11-07": 0,
+      "2026-11-08": 0,
+      "2026-11-09": 0,
+      "2026-11-11": 0,
+      "2026-11-12": 31,
+      "2026-11-13": 0,
+      "2026-11-14": 0,
+      "2026-11-15": 50,
+      "2026-11-16": 0,
+      "2026-11-17": 10,
+      "2026-11-18": 0,
+      "2026-11-19": 8,
+      "2026-11-21": 0,
+      "2026-11-22": 8,
+      "2026-11-23": 0,
+      "2026-11-24": 0,
+      "2026-11-25": 31,
+      "2026-11-26": 30,
+      "2026-11-27": 0,
+      "2026-11-28": 0
     },
     "previousMonthsHistory": {
       "2026-09-01": 0,
@@ -196,12 +215,49 @@ window.BACKUP_DATA = {
       "2026-10-17": 0,
       "2026-10-18": 30,
       "2026-10-19": 33,
-      "2026-10-20": 33
+      "2026-10-20": 58,
+      "2026-10-21": 44,
+      "2026-10-22": 55,
+      "2026-10-23": 18,
+      "2026-10-24": 36,
+      "2026-10-25": 25,
+      "2026-10-26": 55,
+      "2026-10-27": 50,
+      "2026-10-28": 9,
+      "2026-10-29": 50,
+      "2026-10-30": 50,
+      "2026-10-31": 13,
+      "2026-11-01": 20,
+      "2026-11-02": 38,
+      "2026-11-03": 56,
+      "2026-11-04": 40,
+      "2026-11-05": 0,
+      "2026-11-06": 0,
+      "2026-11-07": 0,
+      "2026-11-08": 0,
+      "2026-11-09": 0,
+      "2026-11-11": 0,
+      "2026-11-12": 31,
+      "2026-11-13": 0,
+      "2026-11-14": 0,
+      "2026-11-15": 50,
+      "2026-11-16": 0,
+      "2026-11-17": 10,
+      "2026-11-18": 0,
+      "2026-11-19": 8,
+      "2026-11-21": 0,
+      "2026-11-22": 8,
+      "2026-11-23": 0,
+      "2026-11-24": 0,
+      "2026-11-25": 31,
+      "2026-11-26": 30,
+      "2026-11-27": 0,
+      "2026-11-28": 0
     },
     "previousMonthsLoaded": true,
     "isExpanded": false,
     "viewYear": 2026,
-    "viewMonth": 9
+    "viewMonth": 10
   },
   "settings": {
     "timeFormat": "24",
@@ -213,8 +269,8 @@ window.BACKUP_DATA = {
       {
         "start": "07:30",
         "end": "09:00",
-        "subject": "DSA",
-        "teacher": "DB",
+        "subject": "RM",
+        "teacher": "JC",
         "type": "theory"
       },
       {
@@ -228,14 +284,14 @@ window.BACKUP_DATA = {
         "start": "09:45",
         "end": "10:45",
         "subject": "PP LAB",
-        "teacher": "RK, SU, MAN, NB",
+        "teacher": "RK, KIR, MAN, NB",
         "type": "lab"
       },
       {
         "start": "10:45",
         "end": "11:45",
         "subject": "PP LAB",
-        "teacher": "RK, SU, MAN, NB",
+        "teacher": "RK, KIR, MAN, NB",
         "type": "lab"
       },
       {
@@ -272,14 +328,14 @@ window.BACKUP_DATA = {
         "start": "09:45",
         "end": "10:45",
         "subject": "DSA LAB",
-        "teacher": "DB, VA, PA, ANU, VAR",
+        "teacher": "DB, VA, ANU, VAR",
         "type": "lab"
       },
       {
         "start": "10:45",
         "end": "11:45",
         "subject": "DSA LAB",
-        "teacher": "DB, VA, PA, ANU, VAR",
+        "teacher": "DB, VA, ANU, VAR",
         "type": "lab"
       },
       {
@@ -294,8 +350,8 @@ window.BACKUP_DATA = {
       {
         "start": "07:30",
         "end": "09:00",
-        "subject": "RM",
-        "teacher": "JC",
+        "subject": "DSA",
+        "teacher": "DB",
         "type": "theory"
       },
       {
@@ -309,21 +365,21 @@ window.BACKUP_DATA = {
         "start": "09:45",
         "end": "10:45",
         "subject": "PP LAB",
-        "teacher": "RK, SU, SHA, NB",
+        "teacher": "RK, NB, RKR, KIR, ANU",
         "type": "lab"
       },
       {
         "start": "10:45",
         "end": "11:45",
         "subject": "PP LAB",
-        "teacher": "RK, SU, SHA, NB",
+        "teacher": "RK, RKR, KIR, ANU",
         "type": "lab"
       },
       {
         "start": "11:45",
         "end": "12:45",
         "subject": "SE",
-        "teacher": "NS",
+        "teacher": "DVJ",
         "type": "theory"
       }
     ],
@@ -369,7 +425,7 @@ window.BACKUP_DATA = {
         "start": "07:30",
         "end": "09:00",
         "subject": "SE",
-        "teacher": "NS",
+        "teacher": "DVJ",
         "type": "theory"
       },
       {
@@ -420,14 +476,14 @@ window.BACKUP_DATA = {
         "start": "10:00",
         "end": "11:00",
         "subject": "DSA LAB",
-        "teacher": "DB, RK, NAV, BHO",
+        "teacher": "DB, VA, RK, NAV",
         "type": "lab"
       },
       {
         "start": "11:00",
         "end": "12:00",
         "subject": "DSA LAB",
-        "teacher": "DB, RK, NAV, BHO",
+        "teacher": "DB, VA, RK, NAV",
         "type": "lab"
       }
     ],
