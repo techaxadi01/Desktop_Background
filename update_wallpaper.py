@@ -11,6 +11,7 @@ import sys
 import os
 import json
 import time
+import datetime
 import hashlib
 import subprocess
 import shutil
@@ -111,50 +112,52 @@ def check_and_sync_image(force_scan=False):
         return False
 
 
+def read_js_object(js_path, default=None):
+    """Extract JSON object from a `window.VAR = { ... };` file."""
+    if not os.path.exists(js_path):
+        return default
+    with open(js_path, "r", encoding="utf-8") as f:
+        raw = f.read()
+    eq = raw.find("=")
+    start = raw.find("{", eq if eq != -1 else 0)
+    end = raw.rfind("}")
+    if start == -1 or end == -1 or end < start:
+        return default
+    return json.loads(raw[start:end + 1])
+
+
 def sync_timetable():
-    """Sync timetable.json -> timetable.js & update data-backup.json/js"""
-    json_path = os.path.join(BASE_DIR, "timetable.json")
+    """Verify timetable.js & update data-backup.js"""
     js_path = os.path.join(BASE_DIR, "timetable.js")
 
-    if not os.path.exists(json_path):
-        log_warn("timetable.json not found, skipping timetable sync.")
+    if not os.path.exists(js_path):
+        log_warn("timetable.js not found, skipping timetable sync.")
         return False
 
     try:
-        with open(json_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-
+        data = read_js_object(js_path)
         if not isinstance(data, dict):
-            raise ValueError("timetable.json must be a JSON object with day names as keys.")
-
-        # Write timetable.js for standalone file:/// compatibility
-        js_content = f"// Auto-synced from timetable.json by update_wallpaper.py\nwindow.TIMETABLE_CACHE = {json.dumps(data, indent=2)};\n"
-        with open(js_path, "w", encoding="utf-8") as f:
-            f.write(js_content)
+            raise ValueError("timetable.js must contain a JSON object with day names as keys.")
 
         day_count = len([k for k in data.keys() if data[k]])
         slot_count = sum(len(v) for v in data.values() if isinstance(v, list))
-        log_ok(f"Timetable: Synced {day_count} active days ({slot_count} slots) -> timetable.js")
+        log_ok(f"Timetable: Verified {day_count} active days ({slot_count} slots) in timetable.js")
 
-        # Update backup files if they exist
-        backup_json_path = os.path.join(BASE_DIR, "data-backup.json")
+        # Update backup file if it exists
         backup_js_path = os.path.join(BASE_DIR, "data-backup.js")
-        if os.path.exists(backup_json_path):
+        if os.path.exists(backup_js_path):
             try:
-                with open(backup_json_path, "r", encoding="utf-8") as bf:
-                    backup_data = json.load(bf)
+                backup_data = read_js_object(backup_js_path, {})
                 backup_data["timetable"] = data
                 backup_data["updatedAt"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
-                with open(backup_json_path, "w", encoding="utf-8") as bf:
-                    json.dump(backup_data, bf, indent=2)
                 with open(backup_js_path, "w", encoding="utf-8") as bjf:
                     bjf.write(f"// Auto-generated backup data for offline file:/// recovery\nwindow.BACKUP_DATA = {json.dumps(backup_data, indent=2)};\n")
             except Exception as e:
-                log_warn(f"Failed to update data-backup files: {e}")
+                log_warn(f"Failed to update data-backup.js: {e}")
 
         return True
     except Exception as e:
-        log_err(f"Failed to sync timetable.json: {e}")
+        log_err(f"Failed to sync timetable.js: {e}")
         return False
 
 
@@ -187,10 +190,9 @@ def sync_daily_tasks():
 
 
 def sync_links():
-    """Sync links.txt -> links.js & links.json"""
+    """Sync links.txt -> links.js"""
     txt_path = os.path.join(BASE_DIR, "links.txt")
     js_path = os.path.join(BASE_DIR, "links.js")
-    json_path = os.path.join(BASE_DIR, "links.json")
 
     if not os.path.exists(txt_path):
         return True
@@ -210,10 +212,7 @@ def sync_links():
         with open(js_path, "w", encoding="utf-8") as f:
             f.write(js_content)
 
-        with open(json_path, "w", encoding="utf-8") as f:
-            json.dump(links, f, indent=2)
-
-        log_ok(f"Console Links: Synced {len(links)} quick links -> links.js & links.json")
+        log_ok(f"Console Links: Synced {len(links)} quick links -> links.js")
         return True
     except Exception as e:
         log_err(f"Failed to sync links.txt: {e}")
@@ -221,74 +220,54 @@ def sync_links():
 
 
 def sync_streak_history():
-    """Sync streak_history.txt <-> streak_history.js & merge with data-backup.json"""
-    txt_path = os.path.join(BASE_DIR, "streak_history.txt")
+    """Sync streak_history.js & merge with data-backup.js (up to 1 year)"""
     js_path = os.path.join(BASE_DIR, "streak_history.js")
-    backup_path = os.path.join(BASE_DIR, "data-backup.json")
+    backup_js_path = os.path.join(BASE_DIR, "data-backup.js")
+
+    today_dt = datetime.date.today()
+    try:
+        cutoff_dt = today_dt.replace(year=today_dt.year - 1)
+    except ValueError:
+        cutoff_dt = today_dt.replace(year=today_dt.year - 1, day=28)
+    cutoff_str = cutoff_dt.strftime("%Y-%m-%d")
 
     streak_data = {}
 
-    # 1. Read existing entries from streak_history.txt if available
-    if os.path.exists(txt_path):
-        try:
-            with open(txt_path, "r", encoding="utf-8") as f:
-                for line in f:
-                    stripped = line.strip()
-                    if stripped and not stripped.startswith(("#", "//", "[")):
-                        m = re.match(r"^(\d{4}-\d{2}-\d{2})\s*[:=]\s*(\d+)", stripped)
-                        if m:
-                            date_str = m.group(1)
-                            val = min(100, max(0, int(m.group(2))))
-                            streak_data[date_str] = val
-        except Exception as e:
-            log_err(f"Error reading streak_history.txt: {e}")
-
-    # 2. Merge dailyHistory recorded in data-backup.json (past dates only)
-    merged_new = False
-    if os.path.exists(backup_path):
-        try:
-            today_str = time.strftime("%Y-%m-%d")
-            with open(backup_path, "r", encoding="utf-8") as f:
-                backup = json.load(f)
-                daily_history = backup.get("streak", {}).get("dailyHistory", {})
-                for date_str, percent in daily_history.items():
-                    if date_str >= today_str:
-                        continue  # Skip today & future dates - today is active and not finalized
-                    val = min(100, max(0, int(percent)))
-                    if date_str not in streak_data or streak_data[date_str] != val:
-                        streak_data[date_str] = val
-                        merged_new = True
-        except Exception as e:
-            log_warn(f"Could not merge streak from backup: {e}")
-
-    # 3. If new entries were merged from backup, update streak_history.txt
-    if merged_new or not os.path.exists(txt_path):
-        try:
-            header = (
-                "# ====================================================================\n"
-                "# STREAK HISTORY (Daily Task Completion %)\n"
-                "# ====================================================================\n"
-                "# Format: YYYY-MM-DD: percentage (0 to 100)\n"
-                "# Lines starting with # are comments.\n"
-                "# ====================================================================\n\n"
-            )
-            sorted_dates = sorted(streak_data.keys())
-            content = header + "\n".join(f"{d}: {streak_data[d]}" for d in sorted_dates) + "\n"
-            with open(txt_path, "w", encoding="utf-8") as f:
-                f.write(content)
-        except Exception as e:
-            log_err(f"Failed to update streak_history.txt: {e}")
-
-    # 4. Write streak_history.js
+    # 1. Read existing entries from streak_history.js if available (keep up to 1 year)
     try:
-        js_content = f"// Auto-synced from streak_history.txt by update_wallpaper.py\nwindow.STREAK_HISTORY = {json.dumps(streak_data, indent=2)};\n"
+        existing = read_js_object(js_path, {})
+        if isinstance(existing, dict):
+            for date_str, val in existing.items():
+                if date_str >= cutoff_str:
+                    streak_data[date_str] = min(100, max(0, int(val)))
+    except Exception as e:
+        log_err(f"Error reading streak_history.js: {e}")
+
+    # 2. Merge dailyHistory recorded in data-backup.js (past dates within 1 year only)
+    if os.path.exists(backup_js_path):
+        try:
+            today_str = today_dt.strftime("%Y-%m-%d")
+            backup = read_js_object(backup_js_path, {})
+            daily_history = backup.get("streak", {}).get("dailyHistory", {}) if isinstance(backup, dict) else {}
+            for date_str, percent in daily_history.items():
+                if date_str < cutoff_str or date_str >= today_str:
+                    continue  # Keep only up to 1 year, past dates only
+                val = min(100, max(0, int(percent)))
+                streak_data[date_str] = val
+        except Exception as e:
+            log_warn(f"Could not merge streak from data-backup.js: {e}")
+
+    # 3. Write sorted streak_history.js
+    try:
+        sorted_data = {k: streak_data[k] for k in sorted(streak_data.keys())}
+        js_content = f"// Auto-synced streak history (1-year retention)\nwindow.STREAK_HISTORY = {json.dumps(sorted_data, indent=2)};\n"
         with open(js_path, "w", encoding="utf-8") as f:
             f.write(js_content)
 
-        log_ok(f"Streak History: Synced {len(streak_data)} history entries -> streak_history.js")
+        log_ok(f"Streak History: Synced {len(sorted_data)} history entries -> streak_history.js")
         return True
     except Exception as e:
-        log_err(f"Failed to sync streak_history.txt: {e}")
+        log_err(f"Failed to sync streak_history.js: {e}")
         return False
 
 

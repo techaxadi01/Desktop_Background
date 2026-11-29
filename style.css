@@ -489,6 +489,11 @@ body.focus-mode .streak-day-box {
   background: rgba(255, 255, 255, 0.05) !important;
 }
 
+.streak-missing-box:hover {
+  border-color: rgba(220, 120, 120, 0.55) !important;
+  background: rgba(130, 26, 26, 0.42) !important;
+}
+
 
 
 .tt-slot-row {

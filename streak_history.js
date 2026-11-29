@@ -1,4 +1,4 @@
-// Auto-synced from streak_history.txt
+// Auto-synced streak history (1-year retention)
 window.STREAK_HISTORY = {
   "2026-09-01": 0,
   "2026-09-02": 10,

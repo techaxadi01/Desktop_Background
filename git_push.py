@@ -7,7 +7,20 @@ creates a commit, and pushes everything to GitHub.
 
 import sys
 import os
+import time
 import subprocess
+
+
+def wait_before_exit(seconds=10):
+    """Wait for a short countdown before exiting so the terminal closes automatically."""
+    print()
+    try:
+        for remaining in range(seconds, 0, -1):
+            print(f"\rClosing terminal in {remaining:2d}s...", end="", flush=True)
+            time.sleep(1)
+        print("\rClosing terminal now...   ")
+    except KeyboardInterrupt:
+        print("\nClosing terminal now...")
 
 def run_git(args):
     """Run a git command and return (returncode, stdout, stderr)"""
@@ -40,7 +53,7 @@ def main():
     if code != 0:
         print("\n[ERROR] Git not detected!")
         print(stderr or "Please ensure Git is installed and available in PATH.")
-        input("\nPress Enter to exit...")
+        wait_before_exit()
         sys.exit(1)
 
     # 2. Check current branch and remote
@@ -80,7 +93,7 @@ def main():
                 print("Push cancelled.")
         else:
             print("[OK] Everything is already clean and fully up to date with GitHub!")
-        input("\nPress Enter to exit...")
+        wait_before_exit()
         return
 
     # Display modified files
@@ -102,7 +115,7 @@ def main():
             continue
         if commit_msg.lower() == "q":
             print("\nOperation aborted by user.")
-            input("Press Enter to exit...")
+            wait_before_exit()
             return
         break
 
@@ -111,7 +124,7 @@ def main():
     add_code, _, add_err = run_git(["add", "-A"])
     if add_code != 0:
         print(f"[ERROR] Failed to stage files:\n{add_err}")
-        input("\nPress Enter to exit...")
+        wait_before_exit()
         sys.exit(1)
     print("[OK] All changes staged.")
 
@@ -124,7 +137,7 @@ def main():
             print("[INFO] Nothing new to commit.")
         else:
             print(f"[ERROR] Commit failed:\n{com_err or com_out}")
-            input("\nPress Enter to exit...")
+            wait_before_exit()
             sys.exit(1)
     else:
         print("[OK] Commit created successfully:")
@@ -151,7 +164,7 @@ def main():
         print(push_err or push_out)
         print("\nPlease check your internet connection or git authentication.")
 
-    input("\nPress Enter to exit...")
+    wait_before_exit()
 
 
 if __name__ == "__main__":

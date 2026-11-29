@@ -12,7 +12,7 @@ const { exec, spawn } = require('child_process');
 
 const PORT = process.env.PORT || 5000;
 const ROOT = __dirname;
-const BACKUP_PATH = path.join(ROOT, 'data-backup.json');
+const BACKUP_JS_PATH = path.join(ROOT, 'data-backup.js');
 
 process.on('uncaughtException', (err) => {
   try { fs.appendFileSync(path.join(ROOT, 'server_error.log'), `[${new Date().toISOString()}] Uncaught: ${err.stack}\n`); } catch(e){}
@@ -90,115 +90,89 @@ function syncLinksTxtToJs() {
   }
 }
 
-function syncTimetableJsonToJs() {
-  const jsonPath = path.join(ROOT, 'timetable.json');
-  const jsPath = path.join(ROOT, 'timetable.js');
-  if (!fs.existsSync(jsonPath)) return null;
+function readJsObject(filePath, fallback = null) {
+  if (!fs.existsSync(filePath)) return fallback;
   try {
-    const raw = fs.readFileSync(jsonPath, 'utf8');
-    const parsed = JSON.parse(raw);
-    const jsContent = `// Auto-synced from timetable.json\nwindow.TIMETABLE_CACHE = ${JSON.stringify(parsed, null, 2)};\n`;
-    fs.writeFileSync(jsPath, jsContent, 'utf8');
-    return parsed;
+    const raw = fs.readFileSync(filePath, 'utf8');
+    const eq = raw.indexOf('=');
+    const start = raw.indexOf('{', eq !== -1 ? eq : 0);
+    const end = raw.lastIndexOf('}');
+    if (start === -1 || end === -1 || end < start) return fallback;
+    return JSON.parse(raw.slice(start, end + 1));
   } catch (e) {
-    console.error('[Server] Failed to sync timetable.json to timetable.js:', e.message);
-    return null;
+    return fallback;
   }
 }
 
-function syncStreakHistoryTxtToJs(fromBackup = false) {
-  const txtPath = path.join(ROOT, 'streak_history.txt');
+function writeJsObject(filePath, comment, varName, data) {
+  const content = `// ${comment}\nwindow.${varName} = ${JSON.stringify(data, null, 2)};\n`;
+  fs.writeFileSync(filePath, content, 'utf8');
+}
+
+function readTimetableCache() {
+  return readJsObject(path.join(ROOT, 'timetable.js'), null);
+}
+
+function getStreakCutoffYMD() {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function pruneStreakHistoryObject(obj, cutoffYMD) {
+  if (!obj || typeof obj !== 'object') return false;
+  let pruned = false;
+  for (const key of Object.keys(obj)) {
+    if (key < cutoffYMD) {
+      delete obj[key];
+      pruned = true;
+    }
+  }
+  return pruned;
+}
+
+function syncStreakHistoryToJs(fromBackup = false) {
   const jsPath = path.join(ROOT, 'streak_history.js');
-  const backupPath = path.join(ROOT, 'data-backup.json');
+  const cutoffYMD = getStreakCutoffYMD();
 
+  const existing = readJsObject(jsPath, {});
   const streakData = {};
-
-  if (fs.existsSync(txtPath)) {
-    try {
-      const raw = fs.readFileSync(txtPath, 'utf8');
-      const lines = raw.split(/\r?\n/);
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (trimmed && !trimmed.startsWith('#') && !trimmed.startsWith('//') && !trimmed.startsWith('[')) {
-          const match = trimmed.match(/^(\d{4}-\d{2}-\d{2})\s*[:=]\s*(\d+)/);
-          if (match) {
-            streakData[match[1]] = Math.min(100, Math.max(0, parseInt(match[2], 10)));
-          }
-        }
+  if (existing && typeof existing === 'object') {
+    for (const [dateStr, val] of Object.entries(existing)) {
+      if (dateStr >= cutoffYMD) {
+        streakData[dateStr] = Math.min(100, Math.max(0, Number(val) || 0));
       }
-    } catch (e) {
-      console.error('[Server] Failed to read streak_history.txt:', e.message);
     }
   }
 
-  // Merge from data-backup.json if called from /api/sync
-  let mergedNew = false;
-  if (fromBackup && fs.existsSync(backupPath)) {
-    try {
-      const rawBackup = fs.readFileSync(backupPath, 'utf8');
-      const backup = JSON.parse(rawBackup);
+  // Merge from data-backup.js if called from /api/sync
+  if (fromBackup) {
+    const backup = readJsObject(BACKUP_JS_PATH, null);
+    if (backup) {
       const now = new Date();
       const todayYMD = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const dailyHistory = backup?.streak?.dailyHistory || {};
       for (const [dateStr, pct] of Object.entries(dailyHistory)) {
-        if (dateStr >= todayYMD) continue; // Past dates only - today is active and not finalized!
+        if (dateStr < cutoffYMD || dateStr >= todayYMD) continue; // Keep only up to 1 year, past dates only
         const val = Math.min(100, Math.max(0, Number(pct) || 0));
-        if (streakData[dateStr] === undefined || streakData[dateStr] !== val) {
-          streakData[dateStr] = val;
-          mergedNew = true;
-        }
+        streakData[dateStr] = val;
       }
-    } catch (e) { }
-  }
-
-  if (mergedNew && fs.existsSync(txtPath)) {
-    try {
-      const header = (
-        "# ====================================================================\n" +
-        "# STREAK HISTORY (Daily Task Completion %)\n" +
-        "# ====================================================================\n" +
-        "# Format: YYYY-MM-DD: percentage (0 to 100)\n" +
-        "# Lines starting with # are comments.\n" +
-        "# ====================================================================\n\n"
-      );
-      const sortedDates = Object.keys(streakData).sort();
-      const content = header + sortedDates.map(d => `${d}: ${streakData[d]}`).join('\n') + '\n';
-      fs.writeFileSync(txtPath, content, 'utf8');
-    } catch (e) { }
+    }
   }
 
   try {
-    const jsContent = `// Auto-synced from streak_history.txt\nwindow.STREAK_HISTORY = ${JSON.stringify(streakData, null, 2)};\n`;
-    fs.writeFileSync(jsPath, jsContent, 'utf8');
+    writeJsObject(jsPath, 'Auto-synced streak history (1-year retention)', 'STREAK_HISTORY', streakData);
   } catch (e) {
     console.error('[Server] Failed to write streak_history.js:', e.message);
-  }
-
-  // Also ensure data-backup.json streak.dailyHistory matches streak_history.txt when edited manually
-  if (!fromBackup && fs.existsSync(backupPath)) {
-    try {
-      const rawBackup = fs.readFileSync(backupPath, 'utf8');
-      const backup = JSON.parse(rawBackup);
-      if (backup && backup.streak) {
-        backup.streak.dailyHistory = { ...(backup.streak.dailyHistory || {}), ...streakData };
-        if (backup.streak.previousMonthsHistory) {
-          backup.streak.previousMonthsHistory = { ...backup.streak.previousMonthsHistory, ...streakData };
-        }
-        const updatedBackupJson = JSON.stringify(backup, null, 2);
-        fs.writeFileSync(backupPath, updatedBackupJson, 'utf8');
-        fs.writeFileSync(path.join(ROOT, 'data-backup.js'), `// Auto-generated backup data for offline file:/// recovery\nwindow.BACKUP_DATA = ${updatedBackupJson};\n`, 'utf8');
-      }
-    } catch (e) { }
   }
 }
 
 // Run initial sync on startup
 syncDailyTasksTxtToJs();
 syncLinksTxtToJs();
-syncTimetableJsonToJs();
-syncStreakHistoryTxtToJs();
+syncStreakHistoryToJs();
 
-// Watch for changes in plain text / json config files
+// Watch for changes in user-editable plain text config files
 try {
   const tasksTxt = path.join(ROOT, 'daily_tasks.txt');
   if (fs.existsSync(tasksTxt)) {
@@ -207,14 +181,6 @@ try {
   const linksTxt = path.join(ROOT, 'links.txt');
   if (fs.existsSync(linksTxt)) {
     fs.watch(linksTxt, () => syncLinksTxtToJs());
-  }
-  const ttJson = path.join(ROOT, 'timetable.json');
-  if (fs.existsSync(ttJson)) {
-    fs.watch(ttJson, () => syncTimetableJsonToJs());
-  }
-  const streakTxt = path.join(ROOT, 'streak_history.txt');
-  if (fs.existsSync(streakTxt)) {
-    fs.watch(streakTxt, () => syncStreakHistoryTxtToJs());
   }
 } catch (e) { }
 
@@ -241,7 +207,7 @@ const server = http.createServer(async (req, res) => {
     return sendJSON(res, 200, { status: 'online', agyAvailable: true, port: PORT }, req);
   }
 
-  // 2. Timetable Sync (Scans TT.jpeg with AGY AI vision and syncs timetable.json & timetable.js)
+  // 2. Timetable Sync (Scans TT.jpeg with AGY AI vision and syncs timetable.js)
   if (pathname === '/api/sync-timetable') {
     try {
       console.log('[Server] Received AGY AI vision timetable scan request from TT.jpeg...');
@@ -253,12 +219,12 @@ const server = http.createServer(async (req, res) => {
       }, req);
     } catch (err) {
       console.error('[Server] Timetable scan error:', err.message);
-      // Fallback: reload existing timetable.json
-      const fallbackTT = syncTimetableJsonToJs();
+      // Fallback: reload existing timetable.js
+      const fallbackTT = readTimetableCache();
       if (fallbackTT) {
         return sendJSON(res, 200, {
           success: true,
-          message: 'AI scan failed, synchronized from timetable.json',
+          message: 'AI scan failed, synchronized from timetable.js',
           timetable: fallbackTT
         }, req);
       }
@@ -269,13 +235,13 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  // 3. GET current timetable.json
+  // 3. GET current timetable
   if (pathname === '/api/timetable') {
-    const timetable = syncTimetableJsonToJs();
+    const timetable = readTimetableCache();
     if (timetable) {
       return sendJSON(res, 200, timetable, req);
     } else {
-      return sendJSON(res, 404, { error: 'timetable.json not found' }, req);
+      return sendJSON(res, 404, { error: 'timetable.js not found' }, req);
     }
   }
 
@@ -286,13 +252,17 @@ const server = http.createServer(async (req, res) => {
     req.on('end', () => {
       try {
         const data = body ? JSON.parse(body) : {};
-        const backupJson = JSON.stringify({
+        const cutoffYMD = getStreakCutoffYMD();
+        if (data && data.streak) {
+          pruneStreakHistoryObject(data.streak.dailyHistory, cutoffYMD);
+          pruneStreakHistoryObject(data.streak.previousMonthsHistory, cutoffYMD);
+        }
+        const backupData = {
           updatedAt: new Date(),
           ...data
-        }, null, 2);
-        fs.writeFileSync(BACKUP_PATH, backupJson, 'utf8');
-        fs.writeFileSync(path.join(ROOT, 'data-backup.js'), `// Auto-generated backup data for offline file:/// recovery\nwindow.BACKUP_DATA = ${backupJson};\n`, 'utf8');
-        syncStreakHistoryTxtToJs(true);
+        };
+        writeJsObject(BACKUP_JS_PATH, 'Auto-generated backup data for offline file:/// recovery', 'BACKUP_DATA', backupData);
+        syncStreakHistoryToJs(true);
         return sendJSON(res, 200, { success: true, message: 'Saved to local backup' }, req);
       } catch (err) {
         return sendJSON(res, 400, { error: err.message }, req);
@@ -389,8 +359,8 @@ const server = http.createServer(async (req, res) => {
       return sendOpenResponse('Running update_wallpaper.py & restarting Lively...');
     }
     if (target === 'timetable') {
-      openVisibly(path.join(ROOT, 'timetable.json'));
-      return sendOpenResponse('Opening timetable.json');
+      openVisibly(path.join(ROOT, 'timetable.js'));
+      return sendOpenResponse('Opening timetable.js');
     }
     return sendJSON(res, 400, { error: 'Unknown target or path' }, req);
   }

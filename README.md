@@ -16,6 +16,7 @@ Built with an offline-first architecture, glassmorphic emerald aesthetics, dynam
 ### 🔥 2. Consistency Streak Heatmap
 - **Contribution Heatmap**: Visual month-at-a-glance habit tracker showing daily completion percentages.
 - **Interactive Expansion**: Click anywhere on the compact streak widget to expand into a full interactive 200% calendar with date numbers and month-by-month history navigation.
+- **1-Year Retention & Missing-Day Distinction**: Automatically retains up to 1 year of history and visually separates recorded `0%` days (red), missing-data past days (muted dark-reddish tint), and upcoming days (darkened neutral border).
 - **Automatic Habit Sync**: Dynamically updates as you complete daily checklist items and scheduled tasks.
 
 ### 📅 3. Dynamic Day-Wise Timetable & Lightbox
@@ -39,7 +40,7 @@ Built with an offline-first architecture, glassmorphic emerald aesthetics, dynam
 ### 🚀 6. Quick Action Console Dock
 - **Lockstep Movement**: Positioned directly underneath the dynamic To-Do card, smoothly sliding up and down in synchrony as tasks are added or completed.
 - **Quick Links**: Instant access buttons for portals (Google Classroom, University Portal, etc.) loaded dynamically from `links.txt`.
-- **Focus Mode / Tactical View**: Single-click the eye icon to toggle visibility mode (keeps only Clock, Timetable & Console visible for a clean, minimal look).
+- **Focus Mode / Tactical View**: Single-click the eye icon to toggle visibility mode (keeps only Clock, Timetable, Weekly Streak & Console visible for a clean, minimal look). Always resets to the full expanded view on PC/widget startup.
 
 ### 🛡️ 7. Zero Popups & Clean Wallpaper UX
 - Completely free of floating toast notifications, browser popups, alerts, and native hover tooltip rectangles (`title="..."` blocked via active MutationObserver).
@@ -53,17 +54,25 @@ Desktop_Background/
 ├── index.html              # Main wallpaper canvas and widget structure
 ├── style.css               # Glassmorphic styling, neon glows & animations
 ├── app.js                  # Core engine: widgets, storage, and dynamic layout
-├── daily_tasks.txt         # Plaintext list of recurring daily habits (1 per line)
-├── links.txt               # Configurable console quick links (Name | URL | Icon)
-├── streak_history.txt      # Historical streak logs (YYYY-MM-DD: percent)
+├── daily_tasks.txt         # Editable plaintext list of recurring daily habits (1 per line)
+├── daily_tasks.js          # Auto-synced offline cache for daily_tasks.txt
+├── links.txt               # Editable console quick links (Name | URL | Icon)
+├── links.js                # Auto-synced offline cache for links.txt
+├── streak_history.js       # Streak history store (1-year retention)
+├── timetable.js            # Cached day-wise timetable data
+├── sync_timetable.js       # AI timetable extractor from TT.jpeg
 ├── TT.jpeg                 # Timetable image source for expanded lightbox
-├── update_wallpaper.py     # Python sync script: hash verification, cache purge, Lively reload
+├── data-backup.js          # Offline backup data snapshot
+├── update_wallpaper.py     # Python sync script: hash verification, cache sync, Lively reload
 ├── update_wallpaper.bat    # 1-click batch shortcut to run update_wallpaper.py
 ├── server.js               # Optional local background bridge server (port 5000)
 ├── start_server.bat        # Batch launcher for background server
-├── data-backup.js          # Offline backup data cache
-├── data-backup.json        # Unified state export
-├── .gitignore              # Git ignore rules (bytecode, logs, OS files)
+├── start_server.vbs        # Silent background launcher for server.js
+├── git_push.py             # Standalone git commit & push helper (10s auto-close)
+├── git_push.bat            # 1-click batch shortcut to run git_push.py
+├── LivelyInfo.json         # Lively Wallpaper metadata
+├── LivelyProperties.json   # Lively Wallpaper customizable properties
+├── .gitignore              # Git ignore rules (bytecode, logs, temp files, OS files)
 └── README.md               # Project documentation
 ```
 
@@ -117,10 +126,10 @@ Simply replace [`TT.jpeg`](TT.jpeg) with your updated timetable image. Run `upda
 Whenever you edit `daily_tasks.txt`, `links.txt`, or update code:
 1. Double-click **`update_wallpaper.bat`** (or run `python update_wallpaper.py` in terminal).
 2. The script will:
-   - Verify timetable hashes.
-   - Sync text configs into offline `.js` cache files.
-   - Start the background server bridge if needed.
-   - Clear WebView2 cache and restart Lively Wallpaper cleanly.
+   - Verify timetable hashes (and run `sync_timetable.js` if `TT.jpeg` changed).
+   - Sync `daily_tasks.txt`, `links.txt`, `timetable.js`, and `streak_history.js`.
+   - Start the background bridge server silently if needed.
+   - Restart Lively Wallpaper cleanly.
 
 ---
 

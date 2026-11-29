@@ -1,6 +1,6 @@
 // Auto-generated backup data for offline file:/// recovery
 window.BACKUP_DATA = {
-  "updatedAt": "2026-11-29T03:29:18.429Z",
+  "updatedAt": "2026-11-29T04:14:25Z",
   "tasks": [
     {
       "id": 1795884299258,
@@ -253,7 +253,8 @@ window.BACKUP_DATA = {
       "2026-11-25": 31,
       "2026-11-26": 30,
       "2026-11-27": 0,
-      "2026-11-28": 44
+      "2026-11-28": 50,
+      "2026-11-29": 0
     },
     "previousMonthsLoaded": true,
     "isExpanded": false,

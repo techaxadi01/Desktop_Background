@@ -73,7 +73,7 @@ let state = {
     lastCheckin: null,
     history: [],
     dailyHistory: {}, // current month: stored in localStorage 'bg_streak_current_month'
-    previousMonthsHistory: {}, // previous months: loaded on demand from streak_history.txt
+    previousMonthsHistory: {}, // previous months: loaded from streak_history.js (window.STREAK_HISTORY)
     previousMonthsLoaded: false,
     isExpanded: false, // default false: compact single current month view; expands to 200% on click
     viewYear: new Date().getFullYear(),
@@ -93,6 +93,24 @@ let state = {
     date: new Date().toISOString().split("T")[0]
   }
 };
+
+// Retain at most 1 year of streak history
+function getStreakRetentionCutoffKey() {
+  const d = new Date();
+  d.setFullYear(d.getFullYear() - 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function pruneOldStreakHistory(historyObj) {
+  if (!historyObj || typeof historyObj !== "object") return {};
+  const cutoff = getStreakRetentionCutoffKey();
+  for (const key of Object.keys(historyObj)) {
+    if (key < cutoff) {
+      delete historyObj[key];
+    }
+  }
+  return historyObj;
+}
 
 // --- Storage Manager (LocalStorage Exclusive + Automatic Backup Restore) ---
 const Storage = {
@@ -204,7 +222,7 @@ const Storage = {
         }
       }
 
-      // 4. Authoritative streak history from streak_history.txt / streak_history.js
+      // 4. Authoritative streak history from streak_history.js (window.STREAK_HISTORY)
       if (typeof window !== "undefined" && window.STREAK_HISTORY && typeof window.STREAK_HISTORY === "object") {
         for (const [dKey, val] of Object.entries(window.STREAK_HISTORY)) {
           if (dKey < todayStr) {
@@ -226,6 +244,13 @@ const Storage = {
       state.streak.previousMonthsLoaded = true;
       state.streak.viewYear = now.getFullYear();
       state.streak.viewMonth = now.getMonth();
+
+      // Retain only up to 1 year of streak history
+      pruneOldStreakHistory(state.streak.dailyHistory);
+      pruneOldStreakHistory(state.streak.previousMonthsHistory);
+      if (typeof window !== "undefined" && window.STREAK_HISTORY) {
+        pruneOldStreakHistory(window.STREAK_HISTORY);
+      }
 
       // Clean/sync localStorage immediately with authoritative streak data
       try {
@@ -329,15 +354,6 @@ const Storage = {
 
   save() {
     try {
-      // 1. Instant LocalStorage save (zero RAM overhead, 0ms lag)
-      localStorage.setItem("bg_tasks", JSON.stringify(state.tasks));
-      localStorage.setItem("bg_schedule", JSON.stringify(state.schedule));
-      localStorage.setItem("bg_streak", JSON.stringify(state.streak));
-      localStorage.setItem("bg_settings", JSON.stringify(state.settings));
-      localStorage.setItem("bg_my_day_checks", JSON.stringify(state.myDay.checks));
-      localStorage.setItem("bg_my_day_date", state.myDay.date);
-      localStorage.setItem("bg_my_day_minimized", JSON.stringify(state.myDay.minimized));
-      localStorage.setItem("bg_todo_tab", state.activeTab || "due-soon");
       const now = new Date();
       const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
       const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -358,6 +374,23 @@ const Storage = {
           }
         }
       }
+
+      // Retain only up to 1 year of streak history
+      pruneOldStreakHistory(state.streak.dailyHistory);
+      pruneOldStreakHistory(state.streak.previousMonthsHistory);
+      if (typeof window !== "undefined" && window.STREAK_HISTORY) {
+        pruneOldStreakHistory(window.STREAK_HISTORY);
+      }
+
+      // 1. Instant LocalStorage save (zero RAM overhead, 0ms lag)
+      localStorage.setItem("bg_tasks", JSON.stringify(state.tasks));
+      localStorage.setItem("bg_schedule", JSON.stringify(state.schedule));
+      localStorage.setItem("bg_streak", JSON.stringify(state.streak));
+      localStorage.setItem("bg_settings", JSON.stringify(state.settings));
+      localStorage.setItem("bg_my_day_checks", JSON.stringify(state.myDay.checks));
+      localStorage.setItem("bg_my_day_date", state.myDay.date);
+      localStorage.setItem("bg_my_day_minimized", JSON.stringify(state.myDay.minimized));
+      localStorage.setItem("bg_todo_tab", state.activeTab || "due-soon");
       localStorage.setItem("bg_streak_all_history", JSON.stringify(state.streak.dailyHistory || {}));
       localStorage.setItem("bg_streak_current_month", JSON.stringify({
         month: currentMonthKey,
@@ -1044,48 +1077,35 @@ async function renderConsoleLinks() {
 
   let links = [];
 
-  // 1. Try links.json (if hosted on local web server or Lively)
+  // 1. Try links.txt (live plain text file)
   try {
-    const res = await fetch(`links.json?t=${Date.now()}`);
+    const res = await fetch(`links.txt?t=${Date.now()}`);
     if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        links = data;
+      const text = await res.text();
+      const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+      const parsed = [];
+      for (const line of lines) {
+        const parts = line.split("|").map(p => p.trim());
+        if (parts.length >= 2) {
+          parsed.push({
+            name: parts[0],
+            url: parts[1],
+            icon: parts[2] || "link"
+          });
+        }
       }
+      if (parsed.length > 0) links = parsed;
     }
   } catch (err) { }
 
-  // 2. Try links.txt (if user edited plain text file)
-  if (!links || links.length === 0) {
-    try {
-      const res = await fetch(`links.txt?t=${Date.now()}`);
-      if (res.ok) {
-        const text = await res.text();
-        const lines = text.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
-        const parsed = [];
-        for (const line of lines) {
-          const parts = line.split("|").map(p => p.trim());
-          if (parts.length >= 2) {
-            parsed.push({
-              name: parts[0],
-              url: parts[1],
-              icon: parts[2] || "link"
-            });
-          }
-        }
-        if (parsed.length > 0) links = parsed;
-      }
-    } catch (err) { }
-  }
-
-  // 3. Fallback to links.js (window.CONSOLE_LINKS - works on file:// protocol without any server)
+  // 2. Fallback to links.js (window.CONSOLE_LINKS - works on file:// protocol without any server)
   if (!links || links.length === 0) {
     if (window.CONSOLE_LINKS && Array.isArray(window.CONSOLE_LINKS) && window.CONSOLE_LINKS.length > 0) {
       links = window.CONSOLE_LINKS;
     }
   }
 
-  // 4. Default fallback
+  // 3. Default fallback
   if (!links || links.length === 0) {
     links = [
       { name: "Google Classroom", url: "https://classroom.google.com/u/1/", icon: "graduation-cap" },
@@ -1837,13 +1857,19 @@ function saveCurrentMonthStreak() {
   const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 
-  // Make sure STREAK_HISTORY past entries are always preserved
+  // Make sure STREAK_HISTORY past entries are always preserved (up to 1 year)
   if (typeof window !== "undefined" && window.STREAK_HISTORY) {
     for (const [dKey, val] of Object.entries(window.STREAK_HISTORY)) {
       if (dKey < todayKey) {
         state.streak.dailyHistory[dKey] = Number(val);
       }
     }
+  }
+
+  pruneOldStreakHistory(state.streak.dailyHistory);
+  pruneOldStreakHistory(state.streak.previousMonthsHistory);
+  if (typeof window !== "undefined" && window.STREAK_HISTORY) {
+    pruneOldStreakHistory(window.STREAK_HISTORY);
   }
 
   localStorage.setItem("bg_streak_all_history", JSON.stringify(state.streak.dailyHistory || {}));
@@ -1854,61 +1880,34 @@ function saveCurrentMonthStreak() {
   Storage.tryPushDiskBackup();
 }
 
-function parseStreakHistoryTxt(text) {
-  const result = {};
-  if (!text) return result;
-  const lines = text.split(/\r?\n/);
-  for (const line of lines) {
-    const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#") || trimmed.startsWith("//") || trimmed.startsWith("[")) {
-      continue;
-    }
-    const match = trimmed.match(/^(\d{4}-\d{2}-\d{2})\s*[:=]\s*(\d+)/);
-    if (match) {
-      const dateKey = match[1];
-      const val = Math.min(100, Math.max(0, parseInt(match[2], 10)));
-      result[dateKey] = val;
-    }
-  }
-  return result;
-}
-
-// Fetches previous months on-demand from streak_history.txt only when user clicks streak / previous month
+// Loads previous months from window.STREAK_HISTORY (streak_history.js)
 async function fetchPreviousMonthsHistory() {
-  let history = (typeof window !== "undefined" && window.STREAK_HISTORY)
+  const history = (typeof window !== "undefined" && window.STREAK_HISTORY)
     ? { ...window.STREAK_HISTORY }
     : {};
 
-  try {
-    const res = await fetch("streak_history.txt?t=" + Date.now());
-    if (res.ok) {
-      const text = await res.text();
-      const parsed = parseStreakHistoryTxt(text);
-      history = { ...history, ...parsed };
-      if (typeof window !== "undefined") {
-        window.STREAK_HISTORY = { ...history };
-      }
-      for (const [dKey, val] of Object.entries(parsed)) {
-        state.streak.dailyHistory[dKey] = Math.max(state.streak.dailyHistory[dKey] || 0, Number(val));
-      }
-    }
-  } catch (e) {
-    // Local file protocol or network error: uses window.STREAK_HISTORY
+  for (const [dKey, val] of Object.entries(history)) {
+    state.streak.dailyHistory[dKey] = Math.max(state.streak.dailyHistory[dKey] || 0, Number(val));
   }
 
+  pruneOldStreakHistory(history);
+  pruneOldStreakHistory(state.streak.dailyHistory);
+  if (typeof window !== "undefined" && window.STREAK_HISTORY) {
+    pruneOldStreakHistory(window.STREAK_HISTORY);
+  }
   state.streak.previousMonthsHistory = history;
   state.streak.previousMonthsLoaded = true;
   return history;
 }
 
 // Helper to get true day completion percentage with strict authority priority:
-// 1. For past dates: window.STREAK_HISTORY (from streak_history.txt) is absolute source of truth!
+// 1. For past dates: window.STREAK_HISTORY (from streak_history.js) is absolute source of truth; returns null if no data exists!
 // 2. For today: live task completion takes precedence if active, else window.STREAK_HISTORY
 function getDayCompletion(dateKey) {
   const now = new Date();
   const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
-  // For past dates: window.STREAK_HISTORY (from streak_history.txt) is top authority
+  // For past dates: window.STREAK_HISTORY (from streak_history.js) is top authority
   if (dateKey < todayKey) {
     if (typeof window !== "undefined" && window.STREAK_HISTORY && window.STREAK_HISTORY[dateKey] !== undefined) {
       return Number(window.STREAK_HISTORY[dateKey]);
@@ -1922,7 +1921,7 @@ function getDayCompletion(dateKey) {
     if (typeof window !== "undefined" && window.BACKUP_DATA && window.BACKUP_DATA.streak && window.BACKUP_DATA.streak.dailyHistory && window.BACKUP_DATA.streak.dailyHistory[dateKey] !== undefined) {
       return Number(window.BACKUP_DATA.streak.dailyHistory[dateKey]);
     }
-    return 0;
+    return null;
   }
 
   // For today: live task completion takes absolute precedence!
@@ -1930,7 +1929,7 @@ function getDayCompletion(dateKey) {
     return getTodayCompletionPercent();
   }
 
-  return 0;
+  return null;
 }
 
 // Calculate active consecutive day completion streak (>= 50% completion maintains streak)
@@ -1942,7 +1941,7 @@ function updateStreakCountFromDailyTasks() {
   // Any day with >= 50% tasks completed qualifies as an active streak day!
   const STREAK_THRESHOLD = 50;
 
-  let streak = (todayPercent >= STREAK_THRESHOLD) ? 1 : 0;
+  let streak = (todayPercent !== null && todayPercent >= STREAK_THRESHOLD) ? 1 : 0;
 
   // Walk backwards starting from yesterday
   let cur = new Date(now);
@@ -1952,7 +1951,7 @@ function updateStreakCountFromDailyTasks() {
     const curKey = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, "0")}-${String(cur.getDate()).padStart(2, "0")}`;
     const p = getDayCompletion(curKey);
 
-    if (p >= STREAK_THRESHOLD) {
+    if (p !== null && p >= STREAK_THRESHOLD) {
       streak++;
       cur.setDate(cur.getDate() - 1);
     } else {
@@ -1961,7 +1960,7 @@ function updateStreakCountFromDailyTasks() {
   }
 
   // If today is in progress (< STREAK_THRESHOLD), maintain active streak from yesterday
-  if (todayPercent < STREAK_THRESHOLD) {
+  if (todayPercent === null || todayPercent < STREAK_THRESHOLD) {
     let yesterdayStreak = 0;
     let cur2 = new Date(now);
     cur2.setDate(cur2.getDate() - 1);
@@ -1970,7 +1969,7 @@ function updateStreakCountFromDailyTasks() {
       const curKey = `${cur2.getFullYear()}-${String(cur2.getMonth() + 1).padStart(2, "0")}-${String(cur2.getDate()).padStart(2, "0")}`;
       const p = getDayCompletion(curKey);
 
-      if (p >= STREAK_THRESHOLD) {
+      if (p !== null && p >= STREAK_THRESHOLD) {
         yesterdayStreak++;
         cur2.setDate(cur2.getDate() - 1);
       } else {
@@ -1991,9 +1990,9 @@ function updateStreakCountFromDailyTasks() {
 function getStreakGradient(percent) {
   if (percent === undefined || percent === null) {
     return {
-      bg: "rgba(255, 255, 255, 0.03)",
-      border: "rgba(255, 255, 255, 0.08)",
-      color: "#64748b",
+      bg: "rgba(110, 20, 20, 0.35)",
+      border: "rgba(210, 115, 115, 0.35)",
+      color: "rgba(210, 164, 174, 0.72)",
       glow: "none"
     };
   }
@@ -2179,11 +2178,15 @@ function renderStreak() {
 
       const box = document.createElement("div");
       box.className = "streak-day-box streak-week-box";
-      box.title = isToday ? `Today (${completion}% completed)` : `${dateKey}: ${completion}% completed`;
+      const completionLabel = (completion === null || completion === undefined) ? "No data" : `${completion}% completed`;
+      box.title = isToday ? `Today (${completion}% completed)` : `${dateKey}: ${completionLabel}`;
 
       if (isToday) {
         box.classList.add("streak-today-box", "ring-2", "ring-blue-400");
       } else if (isPast) {
+        if (completion === null || completion === undefined) {
+          box.classList.add("streak-missing-box");
+        }
         const styleInfo = getStreakGradient(completion);
         box.style.backgroundColor = styleInfo.bg;
         box.style.borderColor = styleInfo.border;
@@ -2242,13 +2245,17 @@ function renderStreak() {
         (isCurrentMonthView && d > todayDate);
 
       const completion = getDayCompletion(dateKey);
-      box.title = isToday ? `Today (${completion}% completed)` : `${dateKey}: ${completion}% completed`;
+      const completionLabel = (completion === null || completion === undefined) ? "No data" : `${completion}% completed`;
+      box.title = isToday ? `Today (${completion}% completed)` : `${dateKey}: ${completionLabel}`;
 
       if (isToday) {
         // Today is always vibrant BLUE as before (no red or green tint)
         box.classList.add("streak-today-box");
       } else if (isPast) {
-        // Previous days shown in gradient according to completion!
+        // Previous days shown in gradient according to completion (or muted reddish tint if missing)
+        if (completion === null || completion === undefined) {
+          box.classList.add("streak-missing-box");
+        }
         const styleInfo = getStreakGradient(completion);
         box.style.backgroundColor = styleInfo.bg;
         box.style.borderColor = styleInfo.border;
@@ -2318,7 +2325,7 @@ function setupStreakListeners() {
 
   prevBtn?.addEventListener("click", async (e) => {
     e.stopPropagation();
-    // Lazy fetch previous months from streak_history.txt on-demand!
+    // Ensure previous months history is synced from window.STREAK_HISTORY
     if (!state.streak.previousMonthsLoaded) {
       await fetchPreviousMonthsHistory();
       updateStreakCountFromDailyTasks();
@@ -2490,18 +2497,10 @@ document.addEventListener("DOMContentLoaded", () => {
   updateClock();
   setInterval(updateClock, 1000);
 
-  // Restore focus / hide mode state if previously enabled
+  // Always start in expanded form (nothing hidden) regardless of previous state
+  document.body.classList.remove("focus-mode");
   try {
-    const savedFocus = localStorage.getItem("bg_focus_mode");
-    if (savedFocus === "true") {
-      document.body.classList.add("focus-mode");
-      const btn = document.getElementById("dock-focus-btn");
-      if (btn) {
-        btn.innerHTML = `<i data-lucide="eye-off" class="w-4 h-4 transition-transform group-hover:scale-110"></i>`;
-        btn.classList.add("text-emerald-300", "border-emerald-400/60", "bg-emerald-500/25");
-        btn.classList.remove("text-gray-300", "border-white/5");
-      }
-    }
+    localStorage.setItem("bg_focus_mode", "false");
   } catch (e) { }
 
   applyTimeBackground();
