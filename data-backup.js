@@ -1,15 +1,51 @@
 // Auto-generated backup data for offline file:/// recovery
 window.BACKUP_DATA = {
-  "updatedAt": "2026-11-29T04:14:25Z",
+  "updatedAt": "2026-12-16T04:22:31.826Z",
   "tasks": [
     {
-      "id": 1795884299258,
+      "id": 1796750311586,
+      "text": "ICG Exam",
+      "category": "Last Date",
+      "date": "2026-12-19",
+      "done": false,
+      "createdAt": 1796750311586,
+      "completedAt": null
+    },
+    {
+      "id": 1796750289370,
+      "text": "CDS",
+      "category": "Last Date",
+      "date": "2026-12-19",
+      "done": false,
+      "createdAt": 1796750289370,
+      "completedAt": null
+    },
+    {
+      "id": 1796317943906,
+      "text": "Stats",
+      "category": "College Exam",
+      "date": "2026-12-19",
+      "done": false,
+      "createdAt": 1796317943906,
+      "completedAt": null
+    },
+    {
+      "id": 1796317928441,
+      "text": "OS",
+      "category": "College Exam",
+      "date": "2026-12-17",
+      "done": false,
+      "createdAt": 1796317928441,
+      "completedAt": null
+    },
+    {
+      "id": 1796317918742,
       "text": "SE",
       "category": "College Exam",
-      "date": "2026-12-02",
-      "done": false,
-      "createdAt": 1795884299258,
-      "completedAt": null
+      "date": "2026-12-15",
+      "done": true,
+      "createdAt": 1796317918742,
+      "completedAt": 1797331577594
     },
     {
       "id": 1795679417731,
@@ -18,51 +54,6 @@ window.BACKUP_DATA = {
       "date": "2027-01-31",
       "done": false,
       "createdAt": 1795679417731,
-      "completedAt": null
-    },
-    {
-      "id": 1795623258190,
-      "text": "RM Presentaion",
-      "category": "College Exam",
-      "date": "2026-12-05",
-      "done": false,
-      "createdAt": 1795623258190,
-      "completedAt": null
-    },
-    {
-      "id": 1795623122147,
-      "text": "RM Paper",
-      "category": "College Exam",
-      "date": "2026-12-02",
-      "done": false,
-      "createdAt": 1795623122147,
-      "completedAt": null
-    },
-    {
-      "id": 1795451379112,
-      "text": "Stats",
-      "category": "College Exam",
-      "date": "2026-12-03",
-      "done": false,
-      "createdAt": 1795451379112,
-      "completedAt": null
-    },
-    {
-      "id": 1795451365315,
-      "text": "OS",
-      "category": "College Exam",
-      "date": "2026-12-01",
-      "done": false,
-      "createdAt": 1795451365315,
-      "completedAt": null
-    },
-    {
-      "id": 1794759804168,
-      "text": "Apply AFCAT",
-      "category": "My Task",
-      "date": "2026-11-16",
-      "done": false,
-      "createdAt": 1794759804168,
       "completedAt": null
     },
     {
@@ -95,7 +86,7 @@ window.BACKUP_DATA = {
   ],
   "schedule": {},
   "streak": {
-    "count": 1,
+    "count": 0,
     "lastCheckin": null,
     "history": [],
     "dailyHistory": {
@@ -175,7 +166,24 @@ window.BACKUP_DATA = {
       "2026-11-26": 30,
       "2026-11-27": 0,
       "2026-11-28": 50,
-      "2026-11-29": 0
+      "2026-11-29": 0,
+      "2026-11-30": 0,
+      "2026-12-01": 10,
+      "2026-12-02": 0,
+      "2026-12-03": 64,
+      "2026-12-04": 50,
+      "2026-12-05": 0,
+      "2026-12-06": 58,
+      "2026-12-07": 64,
+      "2026-12-08": 63,
+      "2026-12-09": 60,
+      "2026-12-10": 11,
+      "2026-12-11": 0,
+      "2026-12-12": 10,
+      "2026-12-13": 0,
+      "2026-12-14": 44,
+      "2026-12-15": 11,
+      "2026-12-16": 13
     },
     "previousMonthsHistory": {
       "2026-09-01": 0,
@@ -254,12 +262,29 @@ window.BACKUP_DATA = {
       "2026-11-26": 30,
       "2026-11-27": 0,
       "2026-11-28": 50,
-      "2026-11-29": 0
+      "2026-11-29": 0,
+      "2026-11-30": 0,
+      "2026-12-01": 10,
+      "2026-12-02": 0,
+      "2026-12-03": 64,
+      "2026-12-04": 50,
+      "2026-12-05": 0,
+      "2026-12-06": 58,
+      "2026-12-07": 64,
+      "2026-12-08": 63,
+      "2026-12-09": 60,
+      "2026-12-10": 11,
+      "2026-12-11": 0,
+      "2026-12-12": 10,
+      "2026-12-13": 0,
+      "2026-12-14": 44,
+      "2026-12-15": 11,
+      "2026-12-16": 13
     },
     "previousMonthsLoaded": true,
     "isExpanded": false,
     "viewYear": 2026,
-    "viewMonth": 10
+    "viewMonth": 11
   },
   "settings": {
     "timeFormat": "24",
