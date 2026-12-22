@@ -1,51 +1,33 @@
 // Auto-generated backup data for offline file:/// recovery
 window.BACKUP_DATA = {
-  "updatedAt": "2026-12-16T04:22:31.826Z",
+  "updatedAt": "2026-12-22T18:45:58.497Z",
   "tasks": [
     {
-      "id": 1796750311586,
-      "text": "ICG Exam",
+      "id": 1797936183753,
+      "text": "CGCAT",
+      "category": "Competitive Exam",
+      "date": "2027-01-16",
+      "done": false,
+      "createdAt": 1797936183753,
+      "completedAt": null
+    },
+    {
+      "id": 1797751431180,
+      "text": "Clg",
+      "category": "College Task",
+      "date": "2027-01-02",
+      "done": false,
+      "createdAt": 1797751431180,
+      "completedAt": null
+    },
+    {
+      "id": 1797751414100,
+      "text": "ICG",
       "category": "Last Date",
-      "date": "2026-12-19",
+      "date": "2026-12-26",
       "done": false,
-      "createdAt": 1796750311586,
+      "createdAt": 1797751414100,
       "completedAt": null
-    },
-    {
-      "id": 1796750289370,
-      "text": "CDS",
-      "category": "Last Date",
-      "date": "2026-12-19",
-      "done": false,
-      "createdAt": 1796750289370,
-      "completedAt": null
-    },
-    {
-      "id": 1796317943906,
-      "text": "Stats",
-      "category": "College Exam",
-      "date": "2026-12-19",
-      "done": false,
-      "createdAt": 1796317943906,
-      "completedAt": null
-    },
-    {
-      "id": 1796317928441,
-      "text": "OS",
-      "category": "College Exam",
-      "date": "2026-12-17",
-      "done": false,
-      "createdAt": 1796317928441,
-      "completedAt": null
-    },
-    {
-      "id": 1796317918742,
-      "text": "SE",
-      "category": "College Exam",
-      "date": "2026-12-15",
-      "done": true,
-      "createdAt": 1796317918742,
-      "completedAt": 1797331577594
     },
     {
       "id": 1795679417731,
@@ -63,15 +45,6 @@ window.BACKUP_DATA = {
       "date": "2027-04-11",
       "done": false,
       "createdAt": 1793380195934,
-      "completedAt": null
-    },
-    {
-      "id": 1792569688400,
-      "text": "NCC SSB",
-      "category": "Competitive Exam",
-      "date": "2026-12-23",
-      "done": false,
-      "createdAt": 1792569688400,
       "completedAt": null
     },
     {
@@ -183,7 +156,14 @@ window.BACKUP_DATA = {
       "2026-12-13": 0,
       "2026-12-14": 44,
       "2026-12-15": 11,
-      "2026-12-16": 13
+      "2026-12-16": 0,
+      "2026-12-17": 44,
+      "2026-12-18": 0,
+      "2026-12-19": 9,
+      "2026-12-20": 9,
+      "2026-12-21": 20,
+      "2026-12-22": 25,
+      "2026-12-23": 0
     },
     "previousMonthsHistory": {
       "2026-09-01": 0,
@@ -279,7 +259,14 @@ window.BACKUP_DATA = {
       "2026-12-13": 0,
       "2026-12-14": 44,
       "2026-12-15": 11,
-      "2026-12-16": 13
+      "2026-12-16": 0,
+      "2026-12-17": 44,
+      "2026-12-18": 0,
+      "2026-12-19": 9,
+      "2026-12-20": 9,
+      "2026-12-21": 20,
+      "2026-12-22": 25,
+      "2026-12-23": 0
     },
     "previousMonthsLoaded": true,
     "isExpanded": false,
