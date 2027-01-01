@@ -1,7 +1,6 @@
 // Auto-synced from daily_tasks.txt
 window.DAILY_TASKS = [
   "2 hr Clg Study",
-  "Daily LeetCode",
   "News",
   "GForm",
   "2 hrs CDS",

@@ -8,7 +8,6 @@
 # =======================================================================
 
 2 hr Clg Study
-Daily LeetCode
 News
 GForm
 2 hrs CDS
