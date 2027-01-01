@@ -11,7 +11,7 @@ import time
 import subprocess
 
 
-def wait_before_exit(seconds=10):
+def wait_before_exit(seconds=5):
     """Wait for a short countdown before exiting so the terminal closes automatically."""
     print()
     try:
