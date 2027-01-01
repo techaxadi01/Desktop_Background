@@ -1,6 +1,6 @@
 // Auto-generated backup data for offline file:/// recovery
 window.BACKUP_DATA = {
-  "updatedAt": "2026-12-22T18:45:58.497Z",
+  "updatedAt": "2027-01-01T16:30:18Z",
   "tasks": [
     {
       "id": 1797936183753,
@@ -18,15 +18,6 @@ window.BACKUP_DATA = {
       "date": "2027-01-02",
       "done": false,
       "createdAt": 1797751431180,
-      "completedAt": null
-    },
-    {
-      "id": 1797751414100,
-      "text": "ICG",
-      "category": "Last Date",
-      "date": "2026-12-26",
-      "done": false,
-      "createdAt": 1797751414100,
       "completedAt": null
     },
     {
@@ -163,7 +154,16 @@ window.BACKUP_DATA = {
       "2026-12-20": 9,
       "2026-12-21": 20,
       "2026-12-22": 25,
-      "2026-12-23": 0
+      "2026-12-23": 0,
+      "2026-12-24": 44,
+      "2026-12-25": 0,
+      "2026-12-26": 22,
+      "2026-12-27": 0,
+      "2026-12-28": 11,
+      "2026-12-29": 22,
+      "2026-12-30": 13,
+      "2026-12-31": 0,
+      "2027-01-01": 0
     },
     "previousMonthsHistory": {
       "2026-09-01": 0,
@@ -266,12 +266,21 @@ window.BACKUP_DATA = {
       "2026-12-20": 9,
       "2026-12-21": 20,
       "2026-12-22": 25,
-      "2026-12-23": 0
+      "2026-12-23": 0,
+      "2026-12-24": 44,
+      "2026-12-25": 0,
+      "2026-12-26": 22,
+      "2026-12-27": 0,
+      "2026-12-28": 11,
+      "2026-12-29": 22,
+      "2026-12-30": 13,
+      "2026-12-31": 0,
+      "2027-01-01": 0
     },
     "previousMonthsLoaded": true,
     "isExpanded": false,
-    "viewYear": 2026,
-    "viewMonth": 11
+    "viewYear": 2027,
+    "viewMonth": 0
   },
   "settings": {
     "timeFormat": "24",
